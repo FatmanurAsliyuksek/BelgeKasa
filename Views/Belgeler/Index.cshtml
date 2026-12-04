@@ -1,0 +1,335 @@
+﻿@model List<BelgeKasa.Models.Belge>
+@using BelgeKasa.Controllers
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    string aktifFiltre = ViewBag.DurumFiltre as string ?? "";
+}
+
+<!-- Üst Başlık Alanı -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h3 class="fw-bold mb-0 text-dark">Doküman & Süreç Merkezi</h3>
+            <span class="badge rounded-pill badge-soft-primary px-3">Canlı Sistem</span>
+        </div>
+        <p class="text-muted mb-0 small">Kurumsal belgelerinizi yönetin, onay akışlarını yürütün ve KVKK kişisel veri maskelemesini denetleyin.</p>
+    </div>
+    <a asp-action="Olustur" class="btn btn-primary px-4 py-2 rounded-3 fw-semibold shadow-sm">
+        <i class="bi bi-cloud-arrow-up me-2"></i>Yeni Belge Yükle
+    </a>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" class="text-decoration-none text-dark">
+            <div class="stat-card h-100 d-flex align-items-center justify-content-between @(aktifFiltre == "" ? "border-primary" : "")">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Toplam Doküman</div>
+                    <div class="fs-2 fw-bold">@ViewBag.ToplamSayi</div>
+                </div>
+                <div class="stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-durumFiltre="onay" class="text-decoration-none text-dark">
+            <div class="stat-card h-100 d-flex align-items-center justify-content-between @(aktifFiltre == "onay" ? "border-info" : "")">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Onay Bekleyen</div>
+                    <div class="fs-2 fw-bold text-info">@ViewBag.OnayBekleyenSayi</div>
+                </div>
+                <div class="stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-durumFiltre="yaklasan" class="text-decoration-none text-dark">
+            <div class="stat-card h-100 d-flex align-items-center justify-content-between @(aktifFiltre == "yaklasan" ? "border-warning" : "")">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">Süresi Yaklaşan</div>
+                    <div class="fs-2 fw-bold text-warning">@ViewBag.YaklasanSayi</div>
+                </div>
+                <div class="stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-durumFiltre="kvkk" class="text-decoration-none text-dark">
+            <div class="stat-card h-100 d-flex align-items-center justify-content-between @(aktifFiltre == "kvkk" ? "border-danger" : "")">
+                <div>
+                    <div class="text-muted small fw-medium mb-1">KVKK Hassas Veri</div>
+                    <div class="fs-2 fw-bold text-danger">@ViewBag.KvkkSayi</div>
+                </div>
+                <div class="stat-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Hızlı Sekmeler & Arama Paneli -->
+<div class="saas-panel p-3 mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-3 pb-3 border-bottom">
+        <a asp-action="Index" class="btn btn-sm rounded-pill px-3 @(aktifFiltre == "" ? "btn-dark" : "btn-light border")">
+            Tümü (@ViewBag.ToplamSayi)
+        </a>
+        <a asp-action="Index" asp-route-durumFiltre="onay" class="btn btn-sm rounded-pill px-3 @(aktifFiltre == "onay" ? "btn-info text-white" : "btn-light border")">
+            <i class="bi bi-clock me-1"></i>Onay Bekleyenler (@ViewBag.OnayBekleyenSayi)
+        </a>
+        <a asp-action="Index" asp-route-durumFiltre="yaklasan" class="btn btn-sm rounded-pill px-3 @(aktifFiltre == "yaklasan" ? "btn-warning" : "btn-light border")">
+            <i class="bi bi-exclamation-triangle me-1"></i>30 Gün İçinde Bitecek (@ViewBag.YaklasanSayi)
+        </a>
+        <a asp-action="Index" asp-route-durumFiltre="kvkk" class="btn btn-sm rounded-pill px-3 @(aktifFiltre == "kvkk" ? "btn-danger" : "btn-light border")">
+            <i class="bi bi-shield-lock me-1"></i>KVKK Korumalı (@ViewBag.KvkkSayi)
+        </a>
+    </div>
+
+    <form method="get" class="row g-2 align-items-center">
+        <input type="hidden" name="durumFiltre" value="@aktifFiltre" />
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control border-start-0 ps-0" placeholder="Başlık, konu, onaylayan veya notlarda ara..." />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="tur" class="form-select">
+                <option value="">Tüm Doküman Türleri</option>
+                <option value="Sözleşme" selected="@(ViewBag.SeciliTur == "Sözleşme")">Sözleşme</option>
+                <option value="Sigorta" selected="@(ViewBag.SeciliTur == "Sigorta")">Sigorta</option>
+                <option value="Garanti Belgesi" selected="@(ViewBag.SeciliTur == "Garanti Belgesi")">Garanti Belgesi</option>
+                <option value="Fatura" selected="@(ViewBag.SeciliTur == "Fatura")">Fatura</option>
+                <option value="Resmi Evrak" selected="@(ViewBag.SeciliTur == "Resmi Evrak")">Resmi Evrak</option>
+                <option value="İzin / Talep Formu" selected="@(ViewBag.SeciliTur == "İzin / Talep Formu")">İzin / Talep Formu</option>
+                <option value="Diğer" selected="@(ViewBag.SeciliTur == "Diğer")">Diğer</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-medium">Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Sıfırla"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Belge Tablosu -->
+<div class="saas-panel overflow-hidden">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 px-3">
+            <div class="display-4 text-muted mb-3"><i class="bi bi-inbox"></i></div>
+            <h5 class="fw-bold">Görüntülenecek doküman bulunamadı</h5>
+            <p class="text-muted small mb-4">Yeni bir belge yükleyerek süre takibini ve KVKK taramasını başlatabilirsiniz.</p>
+            <a asp-action="Olustur" class="btn btn-primary px-4 rounded-3">
+                <i class="bi bi-plus-lg me-1"></i> İlk Belgeyi Yükle
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table saas-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Doküman & KVKK Analizi</th>
+                        <th>Kategori</th>
+                        <th>Onay Süreci</th>
+                        <th>Geçerlilik & Süre</th>
+                        <th class="text-end">Aksiyonlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        string durumMetni = "Süresiz";
+                        string rozetSinifi = "badge-soft-dark";
+
+                        if (item.BitisTarihi.HasValue)
+                        {
+                            var kalanGun = (item.BitisTarihi.Value.Date - DateTime.Today).Days;
+                            if (kalanGun < 0)
+                            {
+                                durumMetni = $"Süresi Doldu ({Math.Abs(kalanGun)}g)";
+                                rozetSinifi = "badge-soft-danger";
+                            }
+                            else if (kalanGun <= 30)
+                            {
+                                durumMetni = $"{kalanGun} gün kaldı";
+                                rozetSinifi = "badge-soft-warning";
+                            }
+                            else
+                            {
+                                durumMetni = $"{kalanGun} gün var";
+                                rozetSinifi = "badge-soft-success";
+                            }
+                        }
+
+                        string onayRozet = item.OnayDurumu switch
+                        {
+                            "Onaylandi" => "badge-soft-success",
+                            "Reddedildi" => "badge-soft-danger",
+                            _ => "badge-soft-warning"
+                        };
+
+                        string onayMetin = item.OnayDurumu switch
+                        {
+                            "Onaylandi" => "Onaylandı",
+                            "Reddedildi" => "Reddedildi",
+                            _ => "Onay Bekliyor"
+                        };
+
+                        string onayIkon = item.OnayDurumu switch
+                        {
+                            "Onaylandi" => "bi-check-circle-fill",
+                            "Reddedildi" => "bi-x-circle-fill",
+                            _ => "bi-clock-fill"
+                        };
+
+                        var maskeliNot = BelgelerController.MaskeleKvkk(item.Notlar);
+
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-start gap-2">
+                                    <div class="p-2 rounded-3 bg-light text-primary mt-1">
+                                        <i class="bi bi-file-earmark-text fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <a href="#" class="fw-bold text-dark text-decoration-none" data-bs-toggle="modal" data-bs-target="#detayModal-@item.Id">
+                                            @item.Baslik
+                                        </a>
+                                        @if (!string.IsNullOrEmpty(item.IlgiliKonu))
+                                        {
+                                            <div class="small text-muted">@item.IlgiliKonu</div>
+                                        }
+                                        @if (item.KvkkHassasVeriIceriyor)
+                                        {
+                                            <span class="badge badge-soft-danger mt-1 fw-medium">
+                                                <i class="bi bi-shield-lock-fill me-1"></i>KVKK: @item.TespitEdilenVeriTurleri
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-soft-primary px-2 py-1 fw-medium">@item.Tur</span>
+                            </td>
+                            <td>
+                                <span class="badge @onayRozet px-2 py-1 fw-medium">
+                                    <i class="bi @onayIkon me-1"></i>@onayMetin
+                                </span>
+                                @if (!string.IsNullOrEmpty(item.OnaylayanKisi))
+                                {
+                                    <div class="small text-muted mt-1"><i class="bi bi-person me-1"></i>@item.OnaylayanKisi</div>
+                                }
+                            </td>
+                            <td>
+                                <div class="small fw-semibold text-dark">@(item.BitisTarihi?.ToString("dd.MM.yyyy") ?? "Tarih Yok")</div>
+                                <span class="badge @rozetSinifi mt-1 fw-medium">@durumMetni</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-light border" data-bs-toggle="modal" data-bs-target="#detayModal-@item.Id" title="Detay & Önizleme">
+                                        <i class="bi bi-eye text-primary"></i>
+                                    </button>
+                                    <a asp-action="Duzenle" asp-route-id="@item.Id" class="btn btn-sm btn-light border" title="Düzenle">
+                                        <i class="bi bi-pencil text-secondary"></i>
+                                    </a>
+                                    <form asp-action="OnayGuncelle" method="post">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="yeniDurum" value="Onaylandi" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Onayla"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                    <form asp-action="OnayGuncelle" method="post">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="yeniDurum" value="Reddedildi" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Reddet"><i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                    <form asp-action="Sil" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Bu belgeyi kalıcı olarak silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Belge Detay & KVKK Maskeleme Modalı -->
+                        <div class="modal fade" id="detayModal-@item.Id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                    <div class="modal-header border-bottom">
+                                        <div>
+                                            <h5 class="modal-title fw-bold mb-0">@item.Baslik</h5>
+                                            <small class="text-muted">Oluşturulma: @item.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</small>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-2 mb-3 small">
+                                            <div class="col-6">
+                                                <div class="text-muted">Kategori</div>
+                                                <div class="fw-semibold">@item.Tur</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="text-muted">Onay Durumu</div>
+                                                <div class="fw-semibold">@onayMetin @(string.IsNullOrEmpty(item.OnaylayanKisi) ? "" : $"({item.OnaylayanKisi})")</div>
+                                            </div>
+                                            <div class="col-6 mt-2">
+                                                <div class="text-muted">İlgili Konu</div>
+                                                <div class="fw-semibold">@(item.IlgiliKonu ?? "-")</div>
+                                            </div>
+                                            <div class="col-6 mt-2">
+                                                <div class="text-muted">Bitiş Tarihi</div>
+                                                <div class="fw-semibold">@(item.BitisTarihi?.ToString("dd.MM.yyyy") ?? "Süresiz")</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="p-3 rounded-3 bg-light border mb-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <span class="small fw-bold text-dark">
+                                                    <i class="bi bi-journal-text me-1"></i>Belge Notları
+                                                </span>
+                                                @if (item.KvkkHassasVeriIceriyor)
+                                                {
+                                                    <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2 small"
+                                                            onclick="toggleKvkk(@item.Id)">
+                                                        <i class="bi bi-eye-slash me-1"></i>Maskeyi Kaldır / Gizle
+                                                    </button>
+                                                }
+                                            </div>
+                                            <p id="notMaskeli-@item.Id" class="mb-0 small text-secondary">@maskeliNot</p>
+                                            <p id="notAcik-@item.Id" class="mb-0 small text-dark d-none">@(item.Notlar ?? "Not eklenmemiş.")</p>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(item.DosyaYolu))
+                                        {
+                                            <a href="@item.DosyaYolu" target="_blank" class="btn btn-primary w-100">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i> Ekli Dosyayı Yeni Sekmede Aç (@item.DosyaAdi)
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function toggleKvkk(id) {
+            const maskeli = document.getElementById('notMaskeli-' + id);
+            const acik = document.getElementById('notAcik-' + id);
+            maskeli.classList.toggle('d-none');
+            acik.classList.toggle('d-none');
+        }
+    </script>
+}

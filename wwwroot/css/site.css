@@ -1,0 +1,126 @@
+:root {
+    --saas-bg: #f4f6fa;
+    --saas-navy: #0f172a;
+    --saas-navy-light: #1e293b;
+    --saas-accent: #e11d48; /* Mercan/Kızıl kurumsal vurgu */
+    --saas-primary: #2563eb;
+    --saas-border: #e2e8f0;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--saas-bg);
+    color: #1e293b;
+}
+
+/* Üst Menü */
+.saas-navbar {
+    background: linear-gradient(135deg, var(--saas-navy) 0%, var(--saas-navy-light) 100%);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+    padding: 0.75rem 0;
+}
+
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.05rem;
+}
+
+/* İstatistik Kartları */
+.stat-card {
+    background: #ffffff;
+    border: 1px solid var(--saas-border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+        border-color: #cbd5e1;
+    }
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+/* Ana Panel Kutuları */
+.saas-panel {
+    background: #ffffff;
+    border: 1px solid var(--saas-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+/* Tablo Tasarımı */
+.saas-table thead th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--saas-border);
+    padding: 0.9rem 1rem;
+}
+
+.saas-table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.saas-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Yumuşak Rozetler */
+.badge-soft-primary {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+}
+
+.badge-soft-success {
+    background-color: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #dcfce7;
+}
+
+.badge-soft-warning {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fef3c7;
+}
+
+.badge-soft-danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fee2e2;
+}
+
+.badge-soft-dark {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+}
+
+.saas-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--saas-border);
+}
