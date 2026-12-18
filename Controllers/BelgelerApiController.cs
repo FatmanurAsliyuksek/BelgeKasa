@@ -33,7 +33,7 @@ namespace BelgeKasa.Controllers
             var belge = await _context.Belgeler.FindAsync(id);
             if (belge == null) return NotFound();
 
-            belge.Durum = yeniDurum;
+            belge.OnayDurumu = yeniDurum;
             await _context.SaveChangesAsync();
             return Ok(belge);
         }
