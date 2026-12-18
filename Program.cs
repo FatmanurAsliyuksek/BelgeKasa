@@ -6,6 +6,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite("Data Source=belgekasa.db"));
 
+// Mobil uygulama (Expo) için CORS izni
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("MobilIzin", policy =>
+        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+});
+
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
@@ -21,6 +28,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+// CORS politikasını devreye al (UseRouting'den sonra, UseAuthorization'dan önce olmalı)
+app.UseCors("MobilIzin");
+
 app.UseAuthorization();
 
 app.MapStaticAssets();
