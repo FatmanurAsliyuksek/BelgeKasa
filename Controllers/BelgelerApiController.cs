@@ -26,6 +26,23 @@ namespace BelgeKasa.Controllers
             return Ok(belgeler);
         }
 
+        // POST: https://belgekasa.onrender.com/api/belgeler
+        [HttpPost]
+        public async Task<IActionResult> BelgeEkle([FromBody] Belge yeniBelge)
+        {
+            if (string.IsNullOrWhiteSpace(yeniBelge.Baslik))
+                return BadRequest("Başlık gerekli");
+
+            yeniBelge.OnayDurumu = string.IsNullOrWhiteSpace(yeniBelge.OnayDurumu)
+                ? "Beklemede"
+                : yeniBelge.OnayDurumu;
+            yeniBelge.OlusturmaTarihi = DateTime.Now;
+
+            _context.Belgeler.Add(yeniBelge);
+            await _context.SaveChangesAsync();
+            return Ok(yeniBelge);
+        }
+
         // PUT: https://belgekasa.onrender.com/api/belgeler/5/durum
         [HttpPut("{id}/durum")]
         public async Task<IActionResult> DurumGuncelle(int id, [FromBody] string yeniDurum)
