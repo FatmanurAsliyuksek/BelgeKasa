@@ -54,5 +54,17 @@ namespace BelgeKasa.Controllers
             await _context.SaveChangesAsync();
             return Ok(belge);
         }
+
+        // DELETE: https://belgekasa.onrender.com/api/belgeler/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> BelgeSil(int id)
+        {
+            var belge = await _context.Belgeler.FindAsync(id);
+            if (belge == null) return NotFound();
+
+            _context.Belgeler.Remove(belge);
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
     }
 }
