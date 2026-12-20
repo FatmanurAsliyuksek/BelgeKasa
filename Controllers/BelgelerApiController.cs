@@ -10,10 +10,12 @@ namespace BelgeKasa.Controllers
     public class BelgelerApiController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public BelgelerApiController(AppDbContext context)
+        public BelgelerApiController(AppDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
         // GET: https://belgekasa.onrender.com/api/belgeler
@@ -37,6 +39,56 @@ namespace BelgeKasa.Controllers
                 ? "Beklemede"
                 : yeniBelge.OnayDurumu;
             yeniBelge.OlusturmaTarihi = DateTime.Now;
+
+            _context.Belgeler.Add(yeniBelge);
+            await _context.SaveChangesAsync();
+            return Ok(yeniBelge);
+        }
+
+        // POST (Dosyalı): https://belgekasa.onrender.com/api/belgeler/upload
+        [HttpPost("upload")]
+        public async Task<IActionResult> BelgeEkleDosyali(
+            [FromForm] string baslik,
+            [FromForm] string? tur,
+            [FromForm] string? ilgiliKonu,
+            [FromForm] string? notlar,
+            [FromForm] DateTime? bitisTarihi,
+            [FromForm] IFormFile? dosya)
+        {
+            if (string.IsNullOrWhiteSpace(baslik))
+                return BadRequest("Başlık gerekli");
+
+            var yeniBelge = new Belge
+            {
+                Baslik = baslik.Trim(),
+                Tur = string.IsNullOrWhiteSpace(tur) ? "Genel" : tur.Trim(),
+                IlgiliKonu = string.IsNullOrWhiteSpace(ilgiliKonu) ? null : ilgiliKonu.Trim(),
+                Notlar = string.IsNullOrWhiteSpace(notlar) ? null : notlar.Trim(),
+                BitisTarihi = bitisTarihi,
+                OnayDurumu = "Beklemede",
+                OlusturmaTarihi = DateTime.Now,
+                KvkkHassasVeriIceriyor = false
+            };
+
+            if (dosya != null && dosya.Length > 0)
+            {
+                var webRoot = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+                var uploadsDir = Path.Combine(webRoot, "uploads");
+                Directory.CreateDirectory(uploadsDir);
+
+                var uzanti = Path.GetExtension(dosya.FileName);
+                if (string.IsNullOrWhiteSpace(uzanti)) uzanti = ".jpg";
+                var benzersizAd = $"{Guid.NewGuid()}{uzanti}";
+                var tamYol = Path.Combine(uploadsDir, benzersizAd);
+
+                using (var stream = new FileStream(tamYol, FileMode.Create))
+                {
+                    await dosya.CopyToAsync(stream);
+                }
+
+                yeniBelge.DosyaAdi = dosya.FileName;
+                yeniBelge.DosyaYolu = $"/uploads/{benzersizAd}";
+            }
 
             _context.Belgeler.Add(yeniBelge);
             await _context.SaveChangesAsync();
